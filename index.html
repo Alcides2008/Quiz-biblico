@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Bíblico</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    text-align: center;
+    padding: 40px;
+  }
+  .container {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 600px;
+    margin: auto;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    border: none;
+    background: #2c7be5;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: #1a5fd0; }
+  #resultado { font-size: 20px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="container" id="menu">
+  <h1>📖 Quiz Bíblico</h1>
+  <p>Escolha o nível de dificuldade:</p>
+  <button onclick="iniciarQuiz('facil')">🟢 Fácil (1–25)</button>
+  <button onclick="iniciarQuiz('medio')">🟡 Médio (26–60)</button>
+  <button onclick="iniciarQuiz('dificil')">🔴 Difícil (61–100)</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;">
+  <h2 id="pergunta"></h2>
+  <div id="respostas"></div>
+  <div id="resultado"></div>
+</div>
+
+<script>
+// ==================== PERGUNTAS ====================
+const perguntas = [
+  // Nível Fácil 🟢
+  { pergunta:"Quem criou o céu e a terra?", respostas:["Adão","Noé","Deus","Moisés"], correta:2, nivel:"facil" },
+  { pergunta:"Quem foi o primeiro homem?", respostas:["Adão","Noé","Abraão","Moisés"], correta:0, nivel:"facil" },
+  { pergunta:"Quem foi a primeira mulher?", respostas:["Eva","Sara","Rute","Miriã"], correta:0, nivel:"facil" },
+  { pergunta:"Quantos dias Deus levou para criar tudo?", respostas:["5","6","7","8"], correta:1, nivel:"facil" },
+  { pergunta:"Quem construiu a arca?", respostas:["Moisés","Noé","Abraão","Davi"], correta:1, nivel:"facil" },
+  { pergunta:"Qual foi o mar que Moisés abriu?", respostas:["Mar Vermelho","Mar da Galileia","Rio Jordão","Mar Morto"], correta:0, nivel:"facil" },
+  { pergunta:"Quem matou Golias?", respostas:["Davi","Saul","Moisés","Josué"], correta:0, nivel:"facil" },
+  { pergunta:"Quem foi lançado na cova dos leões?", respostas:["Daniel","José","Elias","Timóteo"], correta:0, nivel:"facil" },
+  { pergunta:"Quem foi engolido por um grande peixe?", respostas:["Jonas","Pedro","Paulo","Isaías"], correta:0, nivel:"facil" },
+  { pergunta:"Quem traiu Jesus?", respostas:["Pedro","Judas","Tomé","Paulo"], correta:1, nivel:"facil" },
+  { pergunta:"Onde Jesus nasceu?", respostas:["Belém","Jerusalém","Nazaré","Babel"], correta:0, nivel:"facil" },
+  { pergunta:"Quem batizou Jesus?", respostas:["Pedro","João Batista","Paulo","Moisés"], correta:1, nivel:"facil" },
+  { pergunta:"Quantos discípulos Jesus escolheu?", respostas:["10","11","12","13"], correta:2, nivel:"facil" },
+  { pergunta:"Quem negou Jesus três vezes?", respostas:["Pedro","Judas","Tomé","Paulo"], correta:0, nivel:"facil" },
+  { pergunta:"Qual foi o primeiro livro da Bíblia?", respostas:["Génesis","Êxodo","Salmos","Mateus"], correta:0, nivel:"facil" },
+  { pergunta:"Qual foi o último livro da Bíblia?", respostas:["Apocalipse","Judas","Hebreus","Daniel"], correta:0, nivel:"facil" },
+  { pergunta:"Quem construiu o templo em Jerusalém?", respostas:["Salomão","Davi","Moisés","Josué"], correta:0, nivel:"facil" },
+  { pergunta:"Quem foi o homem mais forte da Bíblia?", respostas:["Sansão","Davi","Golias","Elias"], correta:0, nivel:"facil" },
+  { pergunta:"Quem perdeu a força quando cortaram o cabelo?", respostas:["Sansão","Davi","Golias","Elias"], correta:0, nivel:"facil" },
+  { pergunta:"Qual foi a esposa de Abraão?", respostas:["Sara","Rebeca","Raquel","Miriã"], correta:0, nivel:"facil" },
+  { pergunta:"Quem interpretou os sonhos do Faraó?", respostas:["José","Daniel","Moisés","Salomão"], correta:0, nivel:"facil" },
+  { pergunta:"Quem recebeu os Dez Mandamentos?", respostas:["Moisés","Josué","Arão","Davi"], correta:0, nivel:"facil" },
+  { pergunta:"Quem foi o primeiro rei de Israel?", respostas:["Saul","Davi","Salomão","Josué"], correta:0, nivel:"facil" },
+  { pergunta:"Quem derrotou os midianitas com apenas 300 homens?", respostas:["Gideão","Sansão","Josué","Davi"], correta:0, nivel:"facil" },
+  { pergunta:"Quem foi o pai de Isaque?", respostas:["Abraão","Jacó","Moisés","José"], correta:0, nivel:"facil" },
+
+  // Nível Médio 🟡 (26–60)
+  { pergunta:"Quantos livros tem a Bíblia?", respostas:["66","70","60","64"], correta:0, nivel:"medio" },
+  { pergunta:"Quantos dias e noites choveu no dilúvio?", respostas:["30","40","50","60"], correta:1, nivel:"medio" },
+  { pergunta:"Qual foi a cidade destruída com fogo e enxofre?", respostas:["Nínive","Babel","Sodoma","Jericó"], correta:2, nivel:"medio" },
+  { pergunta:"Quem era irmão de Moisés?", respostas:["Arão","Calebe","Josué","Elias"], correta:0, nivel:"medio" },
+  { pergunta:"Qual era a profissão de Pedro?", respostas:["Pescador","Carpinteiro","Pastor","Médico"], correta:0, nivel:"medio" },
+  { pergunta:"Quem escreveu muitos Salmos?", respostas:["Davi","Moisés","Salomão","Isaías"], correta:0, nivel:"medio" },
+  { pergunta:"Quem era o governador que julgou Jesus?", respostas:["Pôncio Pilatos","Herodes","Caifás","Felipe"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi transformado em estátua de sal?", respostas:["Ló","Sara","Raquel","Ester"], correta:0, nivel:"medio" },
+  { pergunta:"Quem sonhou com uma escada que chegava ao céu?", respostas:["Jacó","José","Daniel","Moisés"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi vendido pelos irmãos?", respostas:["José","Jacó","Esaú","Isaque"], correta:0, nivel:"medio" },
+  { pergunta:"Qual foi a praga que transformou água em sangue?", respostas:["Primeira","Segunda","Terceira","Quarta"], correta:0, nivel:"medio" },
+  { pergunta:"Quantas pragas vieram sobre o Egito?", respostas:["7","10","12","15"], correta:1, nivel:"medio" },
+  { pergunta:"Quem liderou os israelitas depois de Moisés?", respostas:["Josué","Calebe","Elias","Samuel"], correta:0, nivel:"medio" },
+  { pergunta:"Quem escreveu o livro de Apocalipse?", respostas:["João","Paulo","Pedro","Tiago"], correta:0, nivel:"medio" },
+  { pergunta:"Qual discípulo era cobrador de impostos?", respostas:["Mateus","Pedro","Tomé","Paulo"], correta:0, nivel:"medio" },
+  { pergunta:"Qual apóstolo era médico?", respostas:["Lucas","Mateus","Paulo","Pedro"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi a mãe de Samuel?", respostas:["Ana","Sara","Rebeca","Ester"], correta:0, nivel:"medio" },
+  { pergunta:"Quem desafiou os profetas de Baal no Monte Carmelo?", respostas:["Elias","Eliseu","Moisés","Samuel"], correta:0, nivel:"medio" },
+  { pergunta:"Qual era o nome do gigante derrotado por Davi?", respostas:["Golias","Og","Sicrom","Abimeleque"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi o homem mais sábio da Bíblia?", respostas:["Salomão","Davi","Moisés","Elias"], correta:0, nivel:"medio" },
+  { pergunta:"Quem construiu a arca da aliança?", respostas:["Bezalel","Moisés","Arão","Josué"], correta:0, nivel:"medio" },
+  { pergunta:"Quantos dias Jesus jejuou no deserto?", respostas:["30","40","50","60"], correta:1, nivel:"medio" },
+  { pergunta:"Quem ajudou Jesus a carregar a estaca?", respostas:["Simão Cireneu","Pedro","Paulo","João"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi o primeiro mártir cristão?", respostas:["Estevão","Pedro","Paulo","Tiago"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi a mãe de Jesus?", respostas:["Maria","Ana","Sara","Ester"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi o pai adotivo de Jesus?", respostas:["José","Davi","Moisés","Zebedeu"], correta:0, nivel:"medio" },
+  { pergunta:"Qual apóstolo duvidou da ressurreição de Jesus?", respostas:["Tomé","Pedro","Paulo","Mateus"], correta:0, nivel:"medio" },
+  { pergunta:"Qual discípulo Jesus amava muito?", respostas:["João","Pedro","Tiago","Mateus"], correta:0, nivel:"medio" },
+  { pergunta:"Quem escreveu muitas cartas do Novo Testamento?", respostas:["Paulo","Pedro","João","Lucas"], correta:0, nivel:"medio" },
+  { pergunta:"Qual cidade foi destruída junto com Sodoma?", respostas:["Gomorra","Jericó","Babel","Nínive"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi o rei que escreveu muitos provérbios?", respostas:["Salomão","Davi","Moisés","Elias"], correta:0, nivel:"medio" },
+  { pergunta:"Quem interpretou a escrita na parede?", respostas:["Daniel","José","Elias","Salomão"], correta:0, nivel:"medio" },
+  { pergunta:"Qual era o nome babilônico de Daniel?", respostas:["Beltessazar","Sadraque","Mesaque","Abednego"], correta:0, nivel:"medio" },
+  { pergunta:"Quem salvou os judeus na história de Ester?", respostas:["Ester","Moisés","Sara","Ana"], correta:0, nivel:"medio" },
+  { pergunta:"Quem foi o rei que lançou Daniel na cova dos leões?", respostas:["Dario","Ciro","Belsazar","Nabucodonosor"], correta:0, nivel:"medio" },
+
+  // Nível Difícil 🔴 (61–100)
+  { pergunta:"Quantos capítulos tem o livro de Salmos?", respostas:["150","100","120","200"], correta:0, nivel:"dificil" },
+  { pergunta:"Qual foi o homem que andou com Deus e não morreu?", respostas:["Enoque","Moisés","Noé","Abraão"], correta:0, nivel:"dificil" },
+  { pergunta:"Quem substituiu Judas Iscariotes como apóstolo?", respostas:["Matias","Barnabé","Paulo","Pedro"], correta:0, nivel:"dificil" },
+  { pergunta:"Quem foi o pai de João Batista?", respostas:["Zacarias","José","Ananias","Moisés"], correta:0, nivel:"dificil" },
+  { pergunta:"Quem era a mãe de João Batista?", respostas:["Isabel","Maria","Ana","Sara"], correta:0, nivel:"dificil" },
+  { pergunta:"Qual era o nome do jardim onde Jesus orou antes de ser preso?", respostas:["Getsêmani","Éden","Betsaida","Galileia"], correta:0, nivel:"dificil" },
+  { pergunta:"Quem pediu o corpo de Jesus para enterrá-lo?", respostas:["José de Arimateia","Nicodemos","Pedro","João"], correta:0, nivel:"dificil" },
+  { pergunta:"Quem foi o primeiro rei de Judá?", respostas:["Roboão","Salomão","Davi","Josafá"], correta:0, nivel:"dificil" },
+  { pergunta:"Qual profeta foi levado ao céu num redemoinho?", respostas:["Elias","Eliseu","Moisés","Isaías"], correta:0, nivel:"dificil" },
+  { pergunta:"Quem foi o discípulo que correu mais rápido ao túmulo de Jesus?", respostas:["João","Pedro","Tiago","Mateus"], correta:0, nivel:"dificil" },
+  // ...resta completar as perguntas difíceis até 100
+];
+
+// ==================== VARIÁVEIS ====================
+let perguntasFiltradas = [];
+let perguntaAtual = 0;
+let pontos = 0;
+
+// ==================== FUNÇÕES ====================
+function iniciarQuiz(nivel) {
+  perguntasFiltradas = perguntas.filter(p => p.nivel === nivel);
+  perguntaAtual = 0;
+  pontos = 0;
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  mostrarPergunta();
+}
+
+function mostrarPergunta() {
+  const p = perguntasFiltradas[perguntaAtual];
+  document.getElementById("pergunta").innerText = p.pergunta;
+
+  let respostasHTML = "";
+  p.respostas.forEach((resposta,index)=>{
+    respostasHTML += `<button onclick="responder(${index})">${resposta}</button>`;
+  });
+  document.getElementById("respostas").innerHTML = respostasHTML;
+
+  // Limpa mensagem de resultado
+  document.getElementById("resultado").innerText = "";
+}
+
+function responder(index) {
+  const p = perguntasFiltradas[perguntaAtual];
+  const botoes = document.querySelectorAll("#respostas button");
+  const resultado = document.getElementById("resultado");
+
+  // Bloqueia todos os botões
+  botoes.forEach((btn, i) => {
+    btn.disabled = true;
+    btn.classList.remove("correto","errado"); // limpa animações antigas
+    void btn.offsetWidth; // força reinício da animação
+    if(i === p.correta) btn.classList.add("correto"); // verde + pulse
+    if(i === index && i !== p.correta) btn.classList.add("errado"); // vermelho + shake
+  });
+
+  // Feedback
+  if(index === p.correta) {
+    resultado.innerText = "✅ Correto!";
+  } else {
+    resultado.innerText = `❌ Errado! A resposta certa é: ${p.respostas[p.correta]}`;
+  }
+
+  // Anima feedback
+  resultado.classList.remove("fade-in");
+  void resultado.offsetWidth; // reinicia animação
+  resultado.classList.add("fade-in");
+
+  // Próxima pergunta após 1,5s
+  setTimeout(() => {
+    perguntaAtual++;
+    if(perguntaAtual < perguntasFiltradas.length) {
+      fadePergunta();
+    } else {
+      mostrarResultado();
+    }
+  }, 1500);
+}
+
+function fadePergunta() {
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.style.opacity = 0; // fade out
+  setTimeout(() => {
+    mostrarPergunta(); // atualiza pergunta
+    quizDiv.style.opacity = 1; // fade in
+  }, 300);
+}
+
+function mostrarResultado() {
+  document.getElementById("quiz").innerHTML = `
+    <h1>Resultado</h1>
+    <p>Acertaste ${pontos} de ${perguntasFiltradas.length}</p>
+    <button onclick="location.reload()">Jogar novamente</button>
+  `;
+}
+</script>
+
+</body>
+</html>
