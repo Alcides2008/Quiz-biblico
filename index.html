@@ -148,9 +148,24 @@ function iniciarQuiz(nivel) {
   document.getElementById("quiz").style.display = "block";
   mostrarPergunta();
 }
+function baralharRespostas(perguntaObj) {
+  let respostas = perguntaObj.respostas.map((resposta, index) => {
+    return { texto: resposta, correta: index === perguntaObj.correta };
+  });
 
+  // Baralhar
+  respostas.sort(() => Math.random() - 0.5);
+
+  // Atualizar respostas e índice correto
+  perguntaObj.respostas = respostas.map(r => r.texto);
+  perguntaObj.correta = respostas.findIndex(r => r.correta);
+}
 function mostrarPergunta() {
   const p = perguntasFiltradas[perguntaAtual];
+
+  // Baralhar respostas antes de mostrar
+  baralharRespostas(p);
+
   document.getElementById("pergunta").innerText = p.pergunta;
 
   let respostasHTML = "";
@@ -159,7 +174,6 @@ function mostrarPergunta() {
   });
   document.getElementById("respostas").innerHTML = respostasHTML;
 
-  // Limpa mensagem de resultado
   document.getElementById("resultado").innerText = "";
 }
 
@@ -173,9 +187,12 @@ function responder(index) {
     btn.disabled = true;
     btn.classList.remove("correto","errado"); // limpa animações antigas
     void btn.offsetWidth; // força reinício da animação
-    if(i === p.correta) btn.classList.add("correto"); // verde + pulse
-    if(i === index && i !== p.correta) btn.classList.add("errado"); // vermelho + shake
-  });
+    if(index === p.correta) {
+  pontos++; // adiciona isto
+  resultado.innerText = "✅ Correto!";
+} else {
+  resultado.innerText = `❌ Errado! A resposta certa é: ${p.respostas[p.correta]}`;
+}
 
   // Feedback
   if(index === p.correta) {
@@ -210,12 +227,50 @@ function fadePergunta() {
 }
 
 function mostrarResultado() {
+  salvarPontuacao(pontos);
+
+  let rankingHTML = obterRankingHTML();
+
   document.getElementById("quiz").innerHTML = `
     <h1>Resultado</h1>
     <p>Acertaste ${pontos} de ${perguntasFiltradas.length}</p>
+
+    <h2>🏆 Ranking</h2>
+    ${rankingHTML}
+
     <button onclick="location.reload()">Jogar novamente</button>
   `;
 }
+
+ function salvarPontuacao(pontos) {
+  let ranking = JSON.parse(localStorage.getItem("rankingBiblico")) || [];
+
+  ranking.push(pontos);
+
+  // Ordenar do maior para o menor
+  ranking.sort((a, b) => b - a);
+
+  // Guardar apenas top 5
+  ranking = ranking.slice(0, 5);
+
+  localStorage.setItem("rankingBiblico", JSON.stringify(ranking));
+}
+
+ function obterRankingHTML() {
+  let ranking = JSON.parse(localStorage.getItem("rankingBiblico")) || [];
+
+  if(ranking.length === 0) {
+    return "<p>Sem pontuações ainda</p>";
+  }
+
+  let html = "<ol>";
+  ranking.forEach(p => {
+    html += `<li>${p} pontos</li>`;
+  });
+  html += "</ol>";
+
+  return html;
+} 
 </script>
 
 </body>
